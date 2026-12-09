@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { HousingLocation } from '../housing-location/housing-location';
 import { HousinglocationInfo } from '../housinglocation';
 import { HousingService } from '../housing-service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   imports: [HousingLocation],
@@ -9,16 +10,26 @@ import { HousingService } from '../housing-service';
   styleUrl: './home.css',
   templateUrl: './home.html',
 })
-export class Home {
+
+export class Home implements OnInit {
+  private housingService: HousingService = inject(HousingService);
+  errorMsg = '';
   housingLocationList: HousinglocationInfo[] = [];
-  housingService: HousingService; // inject(HousingService);
   filteredLocationList: HousinglocationInfo[] = [];
 
-  constructor(hs: HousingService) {
-    this.housingService = hs;
-    this.housingLocationList = this.housingService.getAllHousingLocations();
-    this.filteredLocationList = this.housingLocationList;
-  } 
+  ngOnInit(): void {
+    this.housingService.getAllHousingLocations().subscribe({
+      next: (response: HousinglocationInfo[]) => {
+        console.log(response);
+        this.housingLocationList = response;
+        this.filteredLocationList = response;
+      },
+      error: (error: HttpErrorResponse) => {
+        console.log(error.message);
+        this.errorMsg = error.message;
+      }
+    })
+  }
 
   filterResults(text: string) {
     if (!text) {
